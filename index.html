@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kish-Mish - Онлайн Меню</title>
+    <!-- Подключение современного шрифта и шрифта для логотипа -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Kaushan+Script&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" href="./logo.png" type="image/png">
+    <link rel="icon" href="./logo.png" type="image/png">
+    <style>
+        /* Основные переменные и темы */
+        :root {
+            --primary: #2ecc71;
+            --primary-hover: #27ae60;
+            --bg-color: #ffffff;
+            --text-color: #1a1a1a;
+            --card-bg: #f8f9fa;
+            --shadow: 0 8px 30px rgba(0,0,0,0.05);
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --control-bg: rgba(46, 204, 113, 0.1);
+            --border-color: rgba(46, 204, 113, 0.2);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --card-bg: #1e1e1e;
+            --shadow: 0 8px 30px rgba(0,0,0,0.4);
+            --glass-bg: rgba(18, 18, 18, 0.85);
+            --control-bg: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Защита от выделения */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.4s ease, color 0.4s ease;
+            padding-bottom: 220px; /* Место под увеличенную корзину */
+            overflow-x: hidden;
+        }
+
+        /* Шапка */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            object-position: top; /* Показываем только верхнюю часть логотипа (без текста) */
+            border-radius: 50%;
+        }
+
+        .logo-text {
+            font-family: 'Kaushan Script', cursive;
+            font-size: 28px;
+            color: var(--primary);
+            letter-spacing: 1px;
+            line-height: 1;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .theme-toggle {
+            background: var(--control-bg);
+            border: none;
+            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.9);
+        }
+
+        .scroll-to-menu {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+        }
+
+        /* Главный экран (Hero) */
+        .hero {
+            padding: 40px 20px;
+            text-align: center;
+            background: linear-gradient(145deg, rgba(46, 204, 113, 0.15), transparent);
+            border-radius: 0 0 35px 35px;
+            margin-bottom: 35px;
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 16px;
+            opacity: 0.8;
+            max-width: 400px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Аккордеон категорий */
+        .category-details {
+            margin: 0 20px 15px 20px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .category-summary {
+            font-size: 20px;
+            font-weight: 700;
+            padding: 18px 20px;
+            cursor: pointer;
+            list-style: none; /* убираем стандартную стрелочку */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: background 0.3s ease;
+        }
+
+        .category-summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .category-summary::after {
+            content: '▼';
+            font-size: 14px;
+            color: var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        .category-details[open] .category-summary::after {
+            transform: rotate(180deg);
+        }
+
+        .category-details[open] .category-summary {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .category-details .menu-grid {
+            padding: 20px;
+        }
+
+        /* Сетка блюд */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        /* Карточка блюда */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.4s ease;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            background-color: #ddd;
+        }
+
+        .card-content {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 16px;
+            line-height: 1.3;
+            margin-bottom: 6px;
+        }
+
+        .card-price {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        /* Кнопки управления количеством */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--control-bg);
+            border-radius: 30px;
+            padding: 6px;
+        }
+
+        .controls button {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        .controls button:active {
+            transform: scale(0.9);
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        .controls .count {
+            font-weight: 600;
+            font-size: 16px;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        /* Плавающая корзина */
+        .sticky-bar {
+            position: fixed;
+            bottom: -500px; /* Скрыта по умолчанию */
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 30px);
+            max-width: 500px;
+            padding: 16px 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 25px;
+            display: flex;
+            flex-direction: column;
+            transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+        }
+
+        .sticky-bar.visible {
+            bottom: 20px;
+        }
+
+        /* Конфигурация заказа (Доставка/Самовывоз) */
+        .order-config {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .delivery-tabs {
+            display: flex;
+            background: var(--control-bg);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .delivery-tabs button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            color: var(--text-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, box-shadow 0.3s;
+            font-family: inherit;
+        }
+
+        .delivery-tabs button.active {
+            background: var(--card-bg);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .delivery-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+            overflow: hidden;
+        }
+
+        .delivery-fields.hidden {
+            display: none;
+        }
+
+        .form-control {
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            -webkit-user-select: text; /* Разрешаем выделение текста внутри инпута */
+            user-select: text;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        /* Итоговая строка в корзине */
+        .order-summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        .order-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .order-items {
+            font-size: 13px;
+            opacity: 0.8;
+            margin-bottom: 2px;
+        }
+
+        .order-total {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .order-btn {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+
+        .order-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Подвал */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            font-size: 13px;
+            opacity: 0.6;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Заглушки изображений из Unsplash */
+        .placeholder-plov { background: url('https://images.unsplash.com/photo-1590301157890-4810ed352733?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80') center/cover; }
+        .placeholder-shashlyk { background: url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80') center/cover; }
+        .placeholder-tea { background: url('https://images.unsplash.com/photo-1576092768241-dec231879fc3?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80') center/cover; }
+        .placeholder-baursak { background: url('https://images.unsplash.com/photo-1628192323386-88005eb391f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80') center/cover; }
+        
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <header>
+        <a href="https://www.instagram.com/kish.mish.aktau/" target="_blank" class="logo-container">
+            <img src="logo.png" alt="Kish-Mish Logo" class="logo-img">
+            <span class="logo-text">Kish-Mish</span>
+        </a>
+        <div class="header-controls">
+            <button class="scroll-to-menu" onclick="document.getElementById('menu').scrollIntoView({behavior: 'smooth'})">Меню</button>
+            <button class="theme-toggle" id="theme-toggle">🌙</button>
+        </div>
+    </header>
+
+    <div class="hero">
+        <h1>Добро пожаловать! 🍵</h1>
+        <p>Выбирайте блюда, калькулятор сам посчитает заказ</p>
+    </div>
+
+    <div id="menu"></div>
+
+    <!-- Плавающая корзина -->
+    <div class="sticky-bar" id="sticky-bar">
+        
+        <div class="order-config">
+            <div class="delivery-tabs">
+                <button class="tab active" data-type="delivery">Доставка</button>
+                <button class="tab" data-type="pickup">Самовывоз</button>
+            </div>
+            
+            <div class="delivery-fields" id="delivery-fields">
+                <select class="form-control" id="point-select">
+                    <option value="27-71" selected>Точка: 27-71</option>
+                    <option value="28-63">Точка: 28-63</option>
+                    <option value="17-95">Точка: 17-95</option>
+                </select>
+                <input type="text" class="form-control" id="address-input" placeholder="Улица, дом, квартира" />
+            </div>
+        </div>
+
+        <div class="order-summary-row">
+            <div class="order-info">
+                <span class="order-items" id="total-items">Выбрано: 0 позиций</span>
+                <span class="order-breakdown" id="order-breakdown" style="font-size: 11px; opacity: 0.7; margin-bottom: 2px;"></span>
+                <span class="order-total" id="total-price">0 тг</span>
+            </div>
+            <button class="order-btn" id="order-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                Заказать
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Разработка интерактивных систем для бизнеса.<br>
+        Хотите такой же сайт? Контакты разработчика: <a href="https://wa.me/77759321308" target="_blank">[whatsapp:7759321308]</a></p>
+    </footer>
+
+    <script src="data.js"></script>
+    <script>
+        // Защита от выделения и перетаскивания (разрешаем выделение внутри input)
+        document.addEventListener('selectstart', e => {
+            if(e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') e.preventDefault();
+        });
+        document.addEventListener('dragstart', e => e.preventDefault());
+
+        // Переключение тем
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            themeToggle.textContent = newTheme === 'light' ? '🌙' : '☀️';
+            
+            themeToggle.style.transform = 'rotate(360deg)';
+            setTimeout(() => themeToggle.style.transform = 'none', 300);
+            if (typeof saveState === 'function') saveState();
+        });
+
+        // База данных меню (загружается из data.js)
+        let menuItems = [];
+        if (typeof menuData !== 'undefined') {
+            menuData.forEach(cat => {
+                menuItems = menuItems.concat(cat.items);
+            });
+        }
+
+        let cart = {};
+        let currentOrderType = 'delivery'; // 'delivery' или 'pickup'
+        const CONTAINER_PRICE = 80;
+
+        function saveState() {
+            const state = {
+                theme: document.documentElement.getAttribute('data-theme'),
+                cart: cart,
+                orderType: currentOrderType,
+                point: document.getElementById('point-select').value,
+                address: document.getElementById('address-input').value
+            };
+            localStorage.setItem('kishMishState', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('kishMishState');
+            if (saved) {
+                try {
+                    const state = JSON.parse(saved);
+                    if (state.theme) {
+                        document.documentElement.setAttribute('data-theme', state.theme);
+                        document.getElementById('theme-toggle').textContent = state.theme === 'light' ? '🌙' : '☀️';
+                    }
+                    if (state.cart) cart = state.cart;
+                    if (state.orderType) currentOrderType = state.orderType;
+                    if (state.point) document.getElementById('point-select').value = state.point;
+                    if (state.address) document.getElementById('address-input').value = state.address;
+                    
+                    // Обновляем UI для табов
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    const activeTab = document.querySelector(`.tab[data-type="${currentOrderType}"]`);
+                    if (activeTab) activeTab.classList.add('active');
+                    
+                    const addressInput = document.getElementById('address-input');
+                    if (currentOrderType === 'pickup') {
+                        addressInput.style.display = 'none';
+                    } else {
+                        addressInput.style.display = 'block';
+                    }
+                    
+                    // Обновляем UI для товаров (счетчики)
+                    for (const id in cart) {
+                        const countEl = document.getElementById(`count-${id}`);
+                        if (countEl) countEl.textContent = cart[id];
+                    }
+                    
+                    calculateTotal();
+                } catch(e) {
+                    console.error('Ошибка загрузки состояния:', e);
+                }
+            }
+        }
+
+        // Элементы
+        const stickyBar = document.getElementById('sticky-bar');
+        const totalItemsEl = document.getElementById('total-items');
+        const orderBreakdownEl = document.getElementById('order-breakdown');
+        const totalPriceEl = document.getElementById('total-price');
+        const deliveryFields = document.getElementById('delivery-fields');
+        const tabs = document.querySelectorAll('.tab');
+
+        document.getElementById('point-select').addEventListener('change', saveState);
+        document.getElementById('address-input').addEventListener('input', saveState);
+
+        // Логика табов (Доставка / Самовывоз)
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                tabs.forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                currentOrderType = e.target.getAttribute('data-type');
+                
+                const addressInput = document.getElementById('address-input');
+                if (currentOrderType === 'pickup') {
+                    addressInput.style.display = 'none';
+                } else {
+                    addressInput.style.display = 'block';
+                }
+                
+                calculateTotal(); // Пересчитываем итог с учетом новой доставки
+                saveState();
+            });
+        });
+
+        // Рендер меню
+        const menuContainer = document.getElementById('menu');
+        if (typeof menuData !== 'undefined') {
+            let isFirst = true;
+            menuData.forEach(category => {
+                const details = document.createElement('details');
+                details.className = 'category-details';
+                if (isFirst) {
+                    details.open = true;
+                    isFirst = false;
+                }
+                
+                details.innerHTML = `<summary class="category-summary">${category.category}</summary><div class="menu-grid"></div>`;
+                const grid = details.querySelector('.menu-grid');
+                
+                category.items.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <div class="card-content">
+                            <div>
+                                <div class="card-title">${item.name}</div>
+                                ${item.description ? `<div style="font-size: 13px; opacity: 0.7; margin-bottom: 8px; line-height: 1.2;">${item.description}</div>` : ''}
+                                <div class="card-price">${item.price} тг</div>
+                            </div>
+                            <div class="controls">
+                                <button onclick="updateCart(${item.id}, -1)">-</button>
+                                <span class="count" id="count-${item.id}">0</span>
+                                <button onclick="updateCart(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                menuContainer.appendChild(details);
+            });
+        }
+
+        loadState();
+
+        // Обновление корзины
+        window.updateCart = function(id, change) {
+            if (!cart[id]) cart[id] = 0;
+            cart[id] += change;
+            if (cart[id] < 0) cart[id] = 0;
+
+            const countEl = document.getElementById(`count-${id}`);
+            countEl.textContent = cart[id];
+            countEl.style.transform = 'scale(1.3)';
+            setTimeout(() => countEl.style.transform = 'none', 150);
+            
+            calculateTotal();
+            saveState();
+        };
+
+        // Калькулятор
+        function calculateTotal() {
+            let totalFoodItems = 0;
+            let totalFoodPrice = 0;
+
+            // Считаем блюда
+            for (const id in cart) {
+                if (cart[id] > 0) {
+                    const item = menuItems.find(i => i.id == parseInt(id));
+                    if (item && !isNaN(parseInt(item.price))) {
+                        totalFoodItems += cart[id];
+                        totalFoodPrice += parseInt(item.price) * cart[id];
+                    }
+                }
+            }
+
+            // Учет контейнеров (1 контейнер = 1 блюдо)
+            const containersCost = totalFoodItems * CONTAINER_PRICE;
+
+            // Учет доставки
+            let deliveryCost = 0;
+            if (currentOrderType === 'delivery') {
+                deliveryCost = (totalFoodPrice >= 5000) ? 500 : 800;
+            }
+
+            // Итого
+            const finalTotal = totalFoodPrice + containersCost + deliveryCost;
+
+            totalItemsEl.textContent = `Выбрано: ${totalFoodItems} позиций`;
+            orderBreakdownEl.textContent = `Блюда: ${totalFoodPrice} ₸ | Упаковка: ${containersCost} ₸ | Доставка: ${deliveryCost} ₸`;
+            totalPriceEl.textContent = `${finalTotal} тг`;
+
+            if (totalFoodItems > 0) {
+                stickyBar.classList.add('visible');
+            } else {
+                stickyBar.classList.remove('visible');
+            }
+        }
+
+        // WhatsApp Формирование заказа
+        document.getElementById('order-btn').addEventListener('click', () => {
+            let text = "Привет! Хочу сделать заказ:\n";
+            let totalFoodPrice = 0;
+            let totalFoodItems = 0;
+
+            // Блюда
+            for (const id in cart) {
+                if (cart[id] > 0) {
+                    const item = menuItems.find(i => i.id == parseInt(id));
+                    if (item && !isNaN(parseInt(item.price))) {
+                        const sum = parseInt(item.price) * cart[id];
+                        text += `• ${item.name} (${cart[id]} шт.) — ${sum} тг\n`;
+                        totalFoodPrice += sum;
+                        totalFoodItems += cart[id];
+                    }
+                }
+            }
+
+            if (totalFoodItems === 0) return;
+
+            // Контейнеры
+            const containersCost = totalFoodItems * CONTAINER_PRICE;
+            text += `• Пластиковый контейнер (${totalFoodItems} шт.) — ${containersCost} тг\n\n`;
+
+            // Доставка или Самовывоз
+            let deliveryCost = 0;
+            const point = document.getElementById('point-select').value;
+            
+            if (currentOrderType === 'delivery') {
+                const address = document.getElementById('address-input').value.trim();
+                
+                if (!address) {
+                    alert('Пожалуйста, укажите адрес доставки!');
+                    document.getElementById('address-input').focus();
+                    return;
+                }
+                
+                deliveryCost = (totalFoodPrice >= 5000) ? 500 : 800;
+
+                text += `Тип заказа: Доставка (Точка: ${point})\n`;
+                text += `Адрес: ${address}\n`;
+                text += `Стоимость доставки: ${deliveryCost} тг\n\n`;
+            } else {
+                text += `Тип заказа: Самовывоз (Точка: ${point})\n\n`;
+            }
+
+            // Итого к оплате
+            const finalTotal = totalFoodPrice + containersCost + deliveryCost;
+            text += `💵 Итого к оплате: ${finalTotal} тг`;
+
+            const encodedText = encodeURIComponent(text);
+            const phoneNumber = "77759321308"; 
+            
+            // Оставляем только тему
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            localStorage.setItem('kishMishState', JSON.stringify({ theme: currentTheme }));
+            
+            window.location.href = `https://wa.me/${phoneNumber}?text=${encodedText}`;
+        });
+    </script>
+</body>
+</html>
